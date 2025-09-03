@@ -14,6 +14,6 @@ spring:
           model: deepseek-chat  # 指定 DeepSeek 的模型
 
   datasource:
-    url: jdbc:mysql://localhost:3306/chat_demo?useSSL=false&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3306/zszy_chat?useSSL=false&serverTimezone=Asia/Shanghai
     username: root
-    password: "12345"
+    password: sdyz2003myz

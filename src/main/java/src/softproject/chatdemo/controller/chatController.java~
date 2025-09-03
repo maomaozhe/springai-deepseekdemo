@@ -18,6 +18,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
 import src.softproject.chatdemo.entity.ChatMessage;
 import src.softproject.chatdemo.service.ChatService;
+import src.softproject.chatdemo.service.SAAChatService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,10 +27,19 @@ import java.util.List;
 @RequestMapping("/chat")
 public class chatController {
     private final ChatClient chatClient;
+
     private final ChatService chatService; // 注入 ChatService
-    private static final String DEFAULT_PROMPT = "你是一个聊天助手，请根据用户问题，进行简短的回答！";
+    private static final String DEFAULT_PROMPT = "你现在是医生的辅助工具，请你以严谨的态度，科学的依据，根据以下症状进行医学诊断分析，请使用Markdown格式返回，包含以下结构：\n" +
+            "## 体格检查建议\n" +
+            "## 辅助检查建议\n" +
+            "## 初步诊断\n" +
+            "## 诊断依据\n" +
+            "## 注意事项\n\n" +
+            "患者症状：%s\n\n" +
+            "请用中文回答，使用**加粗**、*斜体*等Markdown格式突出重点内容。";
 
     public chatController(ChatClient.Builder chatClientBuilder,ChatService chatService) {
+
         this.chatService = chatService;
         this.chatClient = chatClientBuilder
                 .defaultSystem(DEFAULT_PROMPT)  // 设置默认系统提示
@@ -91,10 +101,9 @@ public class chatController {
                 new ChatMessage(chatId, "user", message, LocalDateTime.now())
         ));
         // 2. 获取历史上下文
-        List<Message> history = chatService.getRecentMessages(chatId, 10);
+
         // 3. 调用 OpenAI 获取流式响应
         Flux<String> contentFlux = chatClient.prompt()
-                .messages(history)
                 .user(message)
                 .stream()
                 .content();
